@@ -40,11 +40,28 @@ def entry_path() -> str:
     return os.path.join(out_dir, "entry.txt")
 
 
+def check_line(line: str) -> None:
+    """Fail loudly instead of writing an entry the gate would refuse.
+
+    The sealed gate needs 1 to 200 characters of UTF-8 text, not only
+    whitespace, on a single line. A bad line must never reach the judge.
+    """
+    if not line or line != line.strip() or "\n" in line:
+        raise ValueError("entry must be one non-blank line")
+    if not 1 <= len(line) <= 200:
+        raise ValueError("entry must be 1-200 characters, got %d" % len(line))
+
+
 def main() -> None:
+    check_line(ONE_LINER)
     path = entry_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(ONE_LINER)
+    with open(path, encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != ONE_LINER:
+        raise ValueError("entry.txt does not match the line")
 
 
 if __name__ == "__main__":
